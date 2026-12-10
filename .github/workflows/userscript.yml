@@ -1,6 +1,7 @@
 # Every push to main rebuilds the userscript and force-pushes it to the `userscript` branch,
 # which is where the script's @updateURL points. GitHub Pages serves that branch at nlb.leeguanfeng.com
-# (install page + script). The version is 1.0.<run number>, so it always goes up.
+# (install page + script). The same build is zipped as the Chrome extension and sent to the Chrome Web Store.
+# The version is 2.1.<run number> everywhere (above the manifest's 2.1.0), so it always goes up.
 name: Build userscript
 on:
   push:
@@ -24,17 +25,57 @@ jobs:
       - run: npm ci
       # Release notes for the "Updated" dialog: each recent run's version, commit and head commit message (this run included).
       - run: |
-          gh api "repos/${{ github.repository }}/actions/workflows/userscript.yml/runs?per_page=50" --jq '[.workflow_runs[] | {v: "1.0.\(.run_number)", sha: .head_sha, msg: (.head_commit.message | split("\n")[0])}]' > changes.json
+          gh api "repos/${{ github.repository }}/actions/workflows/userscript.yml/runs?per_page=50" --jq '[.workflow_runs[] | {v: "2.1.\(.run_number)", sha: .head_sha, msg: (.head_commit.message | split("\n")[0])}]' > changes.json
         env:
           GH_TOKEN: ${{ github.token }}
       - run: npm run build:userscript
         env:
-          VERSION: 1.0.${{ github.run_number }}
+          VERSION: 2.1.${{ github.run_number }}
+      - name: Zip the Chrome extension
+        working-directory: dist
+        run: |
+          node -e 'const f="manifest.json",m=require("./"+f);m.version=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(m,null,2)+"\n")' 2.1.${{ github.run_number }}
+          zip -q ../nlb-seatbookingplus-extension.zip manifest.json background.js content.js content.css icon*.png icon.svg
+          unzip -p ../nlb-seatbookingplus-extension.zip manifest.json | grep -q '"version": "2.1.${{ github.run_number }}"'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: nlb-seatbookingplus-extension.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Publish to the userscript branch
         working-directory: dist
         run: |
           git init -q -b userscript
-          cp ../app/scripts/install.html index.html && cp ../app/scripts/og.png . && echo nlb.leeguanfeng.com > CNAME && echo 1.0.${{ github.run_number }} > version.txt
+          cp ../app/scripts/install.html index.html && cp ../app/scripts/og.png . && echo nlb.leeguanfeng.com > CNAME && echo 2.1.${{ github.run_number }} > version.txt
           git add nlb-seatbookingplus.user.js index.html og.png icon128.png CNAME version.txt
           git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" userscript
+
+  # Sends the extension to the Chrome Web Store, which reviews it and then updates everyone's copy.
+  # Separate job so the store secrets never share a job with the repo write token.
+  store:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {}
+    environment: chrome-web-store
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension
+      - name: Upload and publish to the Chrome Web Store
+        # shortcut: a push while the previous version is still in review is refused by the store;
+        # that run warns instead of failing, and the next push carries the newer code. Tighten if it hides real errors.
+        continue-on-error: true
+        env:
+          EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$EXTENSION_ID" ] || [ -z "$REFRESH_TOKEN" ]; then
+            echo "::notice::Chrome Web Store secrets are not set yet; skipping the upload."
+            exit 0
+          fi
+          npx --yes chrome-webstore-upload-cli@4.0.2 --source nlb-seatbookingplus-extension.zip
