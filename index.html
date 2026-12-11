@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NLB Seat Booking+</title>
+<meta name="description" content="See every free seat at your NLB library on the floor plan, hour by hour, and book in two taps. Free for iPhone and desktop.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nlb.leeguanfeng.com/">
+<meta property="og:site_name" content="NLB Seat Booking+">
+<meta property="og:title" content="NLB Seat Booking+: library seats on a map">
+<meta property="og:description" content="See every free seat on the floor plan, hour by hour, and book in two taps. Free for iPhone and desktop.">
+<meta property="og:image" content="https://nlb.leeguanfeng.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0047bb">
+<link rel="icon" href="icon128.png">
+<link rel="apple-touch-icon" href="icon128.png">
+<style>
+  :root { --blue: #0047bb; --cta: #bf360c; --ink: #1e293b; --muted: #64748b; --bg: #f5f7fb; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #e2e8f0; --muted: #94a3b8; --bg: #0b1220; --card: #111a2e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 460px; margin: 0 auto; padding: 32px 16px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  header img { width: 56px; height: 56px; border-radius: 13px; }
+  h1 { margin: 0; font-size: 22px; } header p { margin: 0; color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 1px 3px #0001; }
+  h2 { margin: 0 0 8px; font-size: 15px; color: var(--blue); }
+  @media (prefers-color-scheme: dark) { h2 { color: #7aa7ff; } }
+  ol { margin: 0; padding-left: 20px; } li { margin: 6px 0; }
+  .btn { display: block; text-align: center; background: var(--cta); color: #fff; text-decoration: none; font-weight: 600; padding: 14px; border-radius: 10px; margin: 14px 0 4px; }
+  a { color: inherit; } small { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon128.png" alt="">
+    <div><h1>NLB Seat Booking+</h1><p>Floor-plan seat booking for NLB libraries</p></div>
+  </header>
+
+  <div class="card">
+    <h2>iPhone (Safari)</h2>
+    <ol>
+      <li>Install the free <a href="https://apps.apple.com/app/userscripts/id1463298887">Userscripts</a> app, then turn it on in Settings → Apps → Safari → Extensions (allow it on nlb.gov.sg).</li>
+      <li>Open this page in Safari and tap Install below, then confirm in the Userscripts prompt.</li>
+      <li>Open <a href="https://www.nlb.gov.sg/seatbooking/">nlb.gov.sg/seatbooking</a>.</li>
+    </ol>
+    <a class="btn" href="nlb-seatbookingplus.user.js">Install userscript</a>
+    <small>Updates install automatically.</small>
+  </div>
+
+  <div class="card">
+    <h2>Desktop</h2>
+    <p style="margin:0">Install <a href="https://www.tampermonkey.net/">Tampermonkey</a> and use the same Install button, or load the Chrome extension from the <a href="https://github.com/lgf2111/nlb-seatbookingplus">GitHub repo</a> for account switching.</p>
+  </div>
+</main>
+</body>
+</html>
