@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "NLB Seat Booking+",
   "version": "2.1.0",
-  "description": "Replaces the NLB seat booking page with a floor-plan seat booking tool for every NLB library with seat booking.",
+  "description": "Unofficial, not affiliated with NLB. Pick and book seats at any NLB library on its floor plan.",
   "content_scripts": [
     {
       "matches": [
