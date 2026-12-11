@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, Sele
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import { BRANCHES, slotsOf, type Area, type Branch } from '@/data/branches'
-import { HOURS, IMG, MAX_HOURS, SLOTS, setBranch, addAccount, book, canCancel, cancelBooking, canSwitch, getAccount, hh, listProfiles, login, logout, removeProfile, resumeSwitch, saveProfile, scan, switchTo, type Account, type Avail, type MyBooking } from '@/lib/nlb'
+import { HOURS, IMG, MAX_HOURS, SLOTS, setBranch, addAccount, book, canCancel, cancelBooking, canSwitch, storeEdition, getAccount, hh, listProfiles, login, logout, removeProfile, resumeSwitch, saveProfile, scan, switchTo, type Account, type Avail, type MyBooking } from '@/lib/nlb'
 import { formatSeats, groups, longestRun, parseSeats, runFrom, type Group, type Run } from '@/lib/seat-logic'
 import { cn } from '@/lib/utils'
 
@@ -228,9 +228,10 @@ function App({ onBranch }: { onBranch: (id: number) => void }) {
   }, [])
 
   // Checked on every load; closing the reminder hides it until the next reload.
+  // The Web Store edition is updated by Chrome itself, so it never points people at the userscript site.
   const [update, setUpdate] = useState('')
   useEffect(() => {
-    if (__VERSION__ !== '0.0.0' && window === window.top) latestVersion().then(v => { if (patch(v.trim()) > patch(__VERSION__)) setUpdate(v.trim()) })
+    if (__VERSION__ !== '0.0.0' && !storeEdition && window === window.top) latestVersion().then(v => { if (patch(v.trim()) > patch(__VERSION__)) setUpdate(v.trim()) })
   }, [])
   useEffect(() => { if (data) saveScan(data) }, [data]) // also keeps our own bookings in the cache
 
@@ -499,7 +500,7 @@ function App({ onBranch }: { onBranch: (id: number) => void }) {
                 <Users />
                 <AlertTitle>Group seat{pending.seats.length > 1 ? 's' : ''} {pending.seats.join(', ')}{here ? '' : ` at ${pb.short}`}, {hh(h0)}–{hh(h0 + pending.hours)} on {pending.date}</AlertTitle>
                 <AlertDescription className="flex flex-wrap items-center gap-2">
-                  <span>{pending.shared ? `Shared with you: book ${pending.seats[0]} on your account.` : `Send each person their seat's link, or switch to the next person's profile and book ${pending.seats[0]}.`}</span>
+                  <span>{pending.shared ? `Shared with you: book ${pending.seats[0]} on your account.` : canSwitch ? `Send each person their seat's link, or switch to the next person's profile and book ${pending.seats[0]}.` : `Send each person their seat's link.`}</span>
                   {!here && <Button size="xs" onClick={() => onBranch(pb.id)}>Go to {pb.short}</Button>}
                   {here && pending.date === date && <Button size="xs" onClick={() => openSeat({ seat: pending.seats[0], start: pending.start, hours: pending.hours, isPartner: true })}>Book {pending.seats[0]}</Button>}
                   {here && !pending.shared && <ShareSeats seats={pending.seats} small onShare={seats => share(pending, seats)} />}

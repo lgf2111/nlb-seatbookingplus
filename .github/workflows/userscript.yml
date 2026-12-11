@@ -37,10 +37,19 @@ jobs:
           node -e 'const f="manifest.json",m=require("./"+f);m.version=process.argv[1];require("fs").writeFileSync(f,JSON.stringify(m,null,2)+"\n")' 2.1.${{ github.run_number }}
           zip -q ../nlb-seatbookingplus-extension.zip manifest.json background.js content.js content.css icon*.png icon.svg
           unzip -p ../nlb-seatbookingplus-extension.zip manifest.json | grep -q '"version": "2.1.${{ github.run_number }}"'
+          # Web Store edition: no saved profiles, so no background.js, no cookies/storage and no host permissions.
+          # The content script only talks to the NLB page it runs on, which its match already covers.
+          mkdir store && cp content.js content.css icon*.png store/
+          node -e 'const m=require("./manifest.json");delete m.background;delete m.permissions;delete m.host_permissions;require("fs").writeFileSync("store/manifest.json",JSON.stringify(m,null,2)+"\n")'
+          (cd store && zip -q ../../nlb-seatbookingplus-store.zip manifest.json content.js content.css icon*.png)
+          ! unzip -l ../nlb-seatbookingplus-store.zip | grep -q background.js
+          ! unzip -p ../nlb-seatbookingplus-store.zip manifest.json | grep -q '"cookies"'
       - uses: actions/upload-artifact@v4
         with:
           name: extension
-          path: nlb-seatbookingplus-extension.zip
+          path: |
+            nlb-seatbookingplus-extension.zip
+            nlb-seatbookingplus-store.zip
           if-no-files-found: error
           retention-days: 7
       - name: Publish to the userscript branch
@@ -78,4 +87,4 @@ jobs:
             echo "::notice::Chrome Web Store secrets are not set yet; skipping the upload."
             exit 0
           fi
-          npx --yes chrome-webstore-upload-cli@4.0.2 --source nlb-seatbookingplus-extension.zip
+          npx --yes chrome-webstore-upload-cli@4.0.2 --source nlb-seatbookingplus-store.zip

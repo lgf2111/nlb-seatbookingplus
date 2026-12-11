@@ -77,7 +77,10 @@ export async function logout(name?: string) {
 // shortcut: profiles are keyed by display name; two accounts with the same name would share a slot.
 declare const chrome: any
 // The userscript (iPhone) has no cookie access, so profiles are off there: one account, log out to change it.
-export const canSwitch = typeof chrome !== 'undefined' && !!chrome.runtime?.sendMessage
+// The Chrome Web Store edition ships without background.js and the cookies permission, so profiles are off there too.
+const manifest = typeof chrome !== 'undefined' ? chrome.runtime?.getManifest?.() : undefined
+export const storeEdition = !!manifest && !manifest.background
+export const canSwitch = !!manifest?.background && !!chrome.runtime?.sendMessage
 const bg = (type: string, msg = {}): Promise<any> => canSwitch ? chrome.runtime.sendMessage({ type, ...msg }) : Promise.resolve(type === 'list' ? [] : false)
 export const listProfiles = (): Promise<string[]> => bg('list')
 export const saveProfile = (name: string) => bg('save', { name })
